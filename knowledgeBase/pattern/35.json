@@ -1,0 +1,22 @@
+{
+  "id": "SWC-101",
+  "name": "Integer Overflow and Underflow",
+  "severity": "high",
+  "description": "Errors that arise when integer values are incremented beyond their maximum value or decremented below their minimum value, leading to incorrect calculation results.",
+  "code_elements": {
+    "critical_operations": ["integer_overflow"],
+    "syntax_patterns": ["stateVariable = stateVariable + X"],
+    "dangerous_sequence": ["integer_overflow"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "stateVariable = stateVariable + constantExpression",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["add", "increment", "decrement", "overflow", "underflow"],
+    "functions": [],
+    "api_calls": []
+  }
+}

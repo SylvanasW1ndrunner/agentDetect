@@ -1,0 +1,22 @@
+{
+  "id": "SWC-119",
+  "name": "Shadowing State Variables",
+  "severity": "low",
+  "description": "State variables are shadowed by local declarations, potentially causing confusion and unintended behaviors within the contract.",
+  "code_elements": {
+    "critical_operations": [],
+    "syntax_patterns": ["stateVariable -> localVariable"],
+    "dangerous_sequence": []
+  },
+  "detection_rules": [
+    {
+      "pattern": "shadowing(stateVariable, localVariable)",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["state variable", "shadowing", "local variable"],
+    "functions": [],
+    "api_calls": []
+  }
+}

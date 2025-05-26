@@ -1,0 +1,76 @@
+{
+  "vulnerabilities": [
+    {
+      "title": "Unprotected Ether Withdrawal",
+      "content": "function transferERC721(\n    address to,\n    address nftContract,\n    uint256 tokenId\n) external {\n    if(msg.sender != _getOwner()) {\n      require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\");\n    }\n    for(uint256 i=0; i<timelockERC721Keys[nftContract].length; i++) {\n      if(tokenId == timelockERC721s[timelockERC721Keys[nftContract][i]].tokenId) {\n          require(\n            timelockERC721s[timelockERC721Keys[nftContract][i]].expires <= block.timestamp, \n            \"NFT locked and not expired\"\n          );\n          require( timelockERC721s[timelockERC721Keys[nftContract][i]].recipient == msg.sender, \"NFT locked and must be withdrawn by timelock recipient\");\n      }\n    }\n    _removeNft(nftContract, tokenId);\n    IERC721(nftContract).safeTransferFrom(address(this), to, tokenId);\n}",
+      "severity": "Medium",
+      "is_valid": true,
+      "reason": "The function allows transfer of an ERC721 token without adequate access control (e.g., missing an `onlyOwner` modifier) while checking only for approval by the caller.",
+      "recommendation": "Add an `onlyOwner` modifier or enforce stronger access controls to ensure only authorized users can call this function. Additionally, include comprehensive checks on msg.sender to safeguard against unauthorized token transfers."
+    },
+    {
+      "title": "Incorrect Inheritance Order",
+      "content": "contract Visor is\n    IUniversalVault,\n    EIP712(\"UniversalVault\", \"1.0.0\"),\n    ERC1271,\n    OwnableERC721,\n    Initializable,\n    IERC721Receiver\n{\n    using SafeMath for uint256;\n    using Address for address;\n    using Address for address payable;\n    using EnumerableSet for EnumerableSet.Bytes32Set;",
+      "severity": "Low",
+      "is_valid": true,
+      "reason": "The contract 'Visor' has an incorrect inheritance order which can lead to misalignments in storage and errors in method resolution, causing unexpected behavior related to privileged roles and initialization.",
+      "recommendation": "Review and correct the inheritance order to ensure consistent method resolution and storage alignment, following Solidity best practices for inheritance."
+    },
+    {
+      "title": "Typographical Error",
+      "content": "require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\");",
+      "severity": "Low",
+      "is_valid": false,
+      "reason": "The statement correctly validates if the sender is approved to transfer the NFT, avoiding the alleged typographical error.",
+      "recommendation": "No action needed as the validation logic correctly ensures only approved transfers are allowed."
+    },
+    {
+      "title": "DoS With Block Gas Limit",
+      "content": "function _removeNft(address nftContract, uint256 tokenId) internal {\n  uint256 len = nfts.length;\n  for (uint256 i = 0; i < len; i++) {\n    Nft memory nftInfo = nfts[i];\n    if (nftContract == nftInfo.nftContract && tokenId == nftInfo.tokenId) {\n      if(i != len - 1) {\n        nfts[i] = nfts[len - 1];\n      }\n      nfts.pop();\n      emit RemoveNftToken(nftContract, tokenId);\n      break;\n    }\n  }\n}",
+      "severity": "Low",
+      "is_valid": true,
+      "reason": "The loop can potentially iterate over a large array, risking block gas limit exhaustion.",
+      "recommendation": "Implement mechanisms to limit the length of the nfts array or optimize the loop to prevent reaching block gas limits."
+    },
+    {
+      "title": "Block Values as Proxy for Time",
+      "content": "require(timelockERC721s[key].expires <= block.timestamp, \"Not expired yet\");",
+      "severity": "Medium",
+      "is_valid": true,
+      "reason": "Using `block.timestamp` can be manipulated by miners within a certain range, thereby compromising time-based logic.",
+      "recommendation": "Consider using a more reliable time-keeping mechanism, such as an external oracle, to reduce reliance on `block.timestamp`."
+    },
+    {
+      "title": "Reentrancy",
+      "content": "_removeNft(nftContract, tokenId);\nIERC721(nftContract).safeTransferFrom(address(this), to, tokenId);",
+      "severity": "High",
+      "is_valid": true,
+      "reason": "The external call to `IERC721.safeTransferFrom` after modifying state without reentrancy protection could be exploited by reentrant calls.",
+      "recommendation": "Implement reentrancy guards using the `ReentrancyGuard` pattern or checks to ensure safe external call handling."
+    },
+    {
+      "title": "Unchecked Call Return Value",
+      "content": "try IRageQuit(delegate).rageQuit{gas: RAGEQUIT_GAS}() {\n    notified = true;\n} catch Error(string memory res) {\n    notified = false;\n    error = res;\n} catch (bytes memory) {\n    notified = false;\n}",
+      "severity": "Medium",
+      "is_valid": true,
+      "reason": "Although the call is handled using try-catch, a success flag is not adequately managed across all catch scenarios, potentially leading to silent call failures.",
+      "recommendation": "Ensure that there is comprehensive handling and verification of external call returns, including fallback scenarios post-try-catch."
+    },
+    {
+      "title": "Use of Deprecated Solidity Functions",
+      "content": "// SPDX-License-Identifier: GPL-3.0-only\npragma solidity 0.7.6;\npragma abicoder v2;",
+      "severity": "Low",
+      "is_valid": true,
+      "reason": "The usage of an outdated Solidity version (0.7.6) poses a risk due to potential vulnerabilities that could have been addressed in more recent compiler versions.",
+      "recommendation": "Upgrade to the latest stable version of the Solidity compiler to benefit from security improvements and fixes provided in newer releases."
+    },
+    {
+      "title": "Outdated Compiler Version",
+      "content": "// SPDX-License-Identifier: GPL-3.0-only\npragma solidity 0.7.6;\npragma abicoder v2;",
+      "severity": "Low",
+      "is_valid": true,
+      "reason": "The use of Solidity compiler version 0.7.6 is outdated and may expose the contract to known vulnerabilities fixed in newer versions.",
+      "recommendation": "Consider updating the Solidity compiler version to a more recent one that includes improvements and security fixes."
+    }
+  ]
+}

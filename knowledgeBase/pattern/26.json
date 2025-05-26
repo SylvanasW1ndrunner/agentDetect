@@ -1,0 +1,22 @@
+{
+  "id": "SWC-113",
+  "name": "DoS with Failed Call",
+  "severity": "high",
+  "description": "Improper check or handling of failed low-level calls can lead to a denial of service in smart contract execution.",
+  "code_elements": {
+    "critical_operations": ["unhandled_exception", "denial_of_service"],
+    "syntax_patterns": ["require(false)", "call(address) without success check"],
+    "dangerous_sequence": ["unhandled_exception", "denial_of_service"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "require(callSuccess) or fail to check if a low-level call has succeeded",
+      "threshold": 0.85
+    }
+  ],
+  "context_markers": {
+    "keywords": ["require", "revert", "assert", "call"],
+    "functions": ["fundTransfer", "withdraw", "execute"],
+    "api_calls": [".call(", ".delegatecall("]
+  }
+}

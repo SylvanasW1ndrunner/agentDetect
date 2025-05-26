@@ -1,0 +1,22 @@
+{
+  "id": "SWC-105",
+  "name": "Unprotected Ether Withdrawal",
+  "severity": "high",
+  "description": "Improper access control on Ether withdrawal allows unauthorized actors to withdraw funds.",
+  "code_elements": {
+    "critical_operations": ["state_update", "external_call"],
+    "syntax_patterns": ["state_update -> external_call"],
+    "dangerous_sequence": ["external_call", "state_update"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(external_call, state_update)",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["withdraw", "Ether", "transfer", "call"],
+    "functions": ["withdraw"],
+    "api_calls": [".call(", ".transfer("]
+  }
+}

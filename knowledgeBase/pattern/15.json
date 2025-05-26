@@ -1,0 +1,22 @@
+{
+  "id": "SWC-124",
+  "name": "Write to Arbitrary Storage Location",
+  "severity": "critical",
+  "description": "Allows unauthorized modification of storage variables by writing to arbitrary storage locations, leading to potential takeover or corruption of critical contract state.",
+  "code_elements": {
+    "critical_operations": ["state_update", "delegatecall"],
+    "syntax_patterns": ["delegatecall -> state_update"],
+    "dangerous_sequence": ["delegatecall", "state_update"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(delegatecall, state_update)",
+      "threshold": 0.9
+    }
+  ],
+  "context_markers": {
+    "keywords": ["delegatecall", "storage", "mapping", "unauthorized"],
+    "functions": ["initialize", "upgradeContract"],
+    "api_calls": ["delegatecall(address"]
+  }
+}

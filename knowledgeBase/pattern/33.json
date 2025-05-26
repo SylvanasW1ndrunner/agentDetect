@@ -1,0 +1,22 @@
+{
+  "id": "SWC-106",
+  "name": "Unprotected SELFDESTRUCT Instruction",
+  "severity": "critical",
+  "description": "The contract allows the use of the SELFDESTRUCT instruction without proper access control, which can be exploited to destroy the contract and transfer its Ether balance to an attacker-controlled address.",
+  "code_elements": {
+    "critical_operations": ["self_destruct", "access_control"],
+    "syntax_patterns": ["selfdestruct(address)"],
+    "dangerous_sequence": ["access_control", "self_destruct"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "selfdestruct(address) without proper access control",
+      "threshold": 0.95
+    }
+  ],
+  "context_markers": {
+    "keywords": ["selfdestruct", "access control", "destroy"],
+    "functions": ["selfDestructContract", "terminate"],
+    "api_calls": ["selfdestruct(address)"]
+  }
+}

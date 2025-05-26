@@ -1,0 +1,22 @@
+{
+  "id": "SWC-130",
+  "name": "Right-To-Left-Override Control Character",
+  "severity": "medium",
+  "description": "The use of Unicode Right-To-Left-Override (U+202E) characters can mislead developers or users by altering the perceived structure or intent of the code, potentially hiding malicious code.",
+  "code_elements": {
+    "critical_operations": ["untrusted_data"],
+    "syntax_patterns": ["U+202E found in string or comment manipulation patterns"],
+    "dangerous_sequence": ["untrusted_data"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "presence(U+202E)",
+      "threshold": 1.0
+    }
+  ],
+  "context_markers": {
+    "keywords": ["U+202E", "Right-To-Left-Override", "Unicode"],
+    "functions": [],
+    "api_calls": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "SWC-129",
+  "name": "Typographical Error",
+  "severity": "low",
+  "description": "Incorrect operator usage in smart contract code can lead to unintended logic execution and potential vulnerabilities.",
+  "code_elements": {
+    "critical_operations": ["untrusted_data", "insufficient_validation"],
+    "syntax_patterns": ["require(input < value) -> require(input > value)"],
+    "dangerous_sequence": ["insufficient_validation", "untrusted_data"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "operator_mismatch_in_logic_statement",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["require", "<", ">"],
+    "functions": ["validateInput", "processTransaction"],
+    "api_calls": []
+  }
+}

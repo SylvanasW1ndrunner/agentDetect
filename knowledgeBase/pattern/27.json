@@ -1,0 +1,22 @@
+{
+  "id": "SWC-112",
+  "name": "Delegatecall to Untrusted Callee",
+  "severity": "high",
+  "description": "Using delegatecall with untrusted caller addresses can lead to vulnerabilities like state manipulation, privilege escalation, or unexpected behavior from the callee contract.",
+  "code_elements": {
+    "critical_operations": ["delegatecall"],
+    "syntax_patterns": ["delegatecall(address, ...)"],
+    "dangerous_sequence": ["delegatecall", "state_update"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(delegatecall, state_update)",
+      "threshold": 0.85
+    }
+  ],
+  "context_markers": {
+    "keywords": ["delegatecall", "callee", "untrusted", "state", "privilege"],
+    "functions": ["initialize", "upgradeContract"],
+    "api_calls": [".delegatecall("]
+  }
+}

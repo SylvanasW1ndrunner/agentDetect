@@ -1,0 +1,26 @@
+{
+  "id": "SWC-128",
+  "name": "DoS With Block Gas Limit",
+  "severity": "high",
+  "description": "A denial of service vulnerability that occurs when operations within the contract exceed the block gas limit, preventing transactions from succeeding.",
+  "code_elements": {
+    "critical_operations": ["gas_limit"],
+    "syntax_patterns": ["potentially_unbounded_loop", "gas_exhaustion_operations"],
+    "dangerous_sequence": ["gas_limit"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "for(uint i = 0; i < array.length; i++) { ... }",
+      "threshold": 0.85
+    },
+    {
+      "pattern": "operation_causing_gas_exhaustion",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["gas", "loop", "block gas limit"],
+    "functions": ["processLargeArray", "complexComputation"],
+    "api_calls": []
+  }
+}

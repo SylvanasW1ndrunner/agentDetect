@@ -1,0 +1,22 @@
+{
+  "id": "SWC-133",
+  "name": "Hash Collisions With Multiple Variable Length Arguments",
+  "severity": "medium",
+  "description": "Hash collisions can occur when multiple variable-length arguments are used in hashing operations, potentially enabling authentication bypass or capture-replay attacks.",
+  "code_elements": {
+    "critical_operations": ["untrusted_data", "insufficient_validation"],
+    "syntax_patterns": ["keccak256(variable1, variable2)", "require(keccak256(...) == hashValue)"],
+    "dangerous_sequence": ["untrusted_data", "insufficient_validation"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(untrusted_data, insufficient_validation)",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["keccak256", "hash", "authentication", "collisions"],
+    "functions": ["authenticate", "verify"],
+    "api_calls": ["keccak256(", "require("]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "SWC-100",
+  "name": "Function Default Visibility",
+  "severity": "medium",
+  "description": "Functions without an explicitly specified visibility level are vulnerable to being accessed by unintended callers, leading to potential access control issues.",
+  "code_elements": {
+    "critical_operations": ["access_control"],
+    "syntax_patterns": ["function() { ... } without visibility"],
+    "dangerous_sequence": ["access_control"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "function() public { ... } or without specified visibility",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["public", "visibility", "access"],
+    "functions": ["set", "update", "modify"],
+    "api_calls": ["function"]
+  }
+}

@@ -1,0 +1,403 @@
+[
+    {
+        "vul_type": "Arbitrary Jump with Function Type Variable",
+        "id": "SWC-127",
+        "description": {}
+    },
+    {
+        "vul_type": "Unprotected Ether Withdrawal",
+        "id": "SWC-105",
+        "description": {
+            "code_block_57": {
+                "code": "<access_control>function transferERC721(\n    address to,\n    address nftContract,\n    uint256 tokenId\n) external {\n",
+                "isSafe": false,
+                "reason": "Sequence Match: This function contains an external call to `IERC721(nftContract).safeTransferFrom()` and modifies internal state by calling `_removeNft()`. Semantic Risk: The function allows transfer of an ERC721 token without adequate access control (e.g., missing an `onlyOwner` modifier) while checking only for approval by the caller. Context Alignment: The operation involves risky asset transfer aligning with the Ether withdrawal vulnerability risk profile. Critical Errors: The access control could be bypassed by an unauthorized caller, leading to potential unauthorized asset transfers, matching the SWC-105 description of improper access allowing unauthorized withdrawal."
+            }
+        }
+    },
+    {
+        "vul_type": "Insufficient Gas Griefing",
+        "id": "SWC-126",
+        "description": {
+            "code_block_43": {
+                "code": "<external_call>    if (delegate.isContract()) {\n        require(gasleft() >= RAGEQUIT_GAS, \"UniversalVault: insufficient gas\");\n        try IRageQuit(delegate).rageQuit{gas: RAGEQUIT_GAS}() {\n            notified = true;\n        } catch Error(string memory res) {\n            notified = false;\n            error = res;\n        } catch (bytes memory) {\n            notified = false;\n        }\n    }",
+                "isSafe": false,
+                "reason": "Sequence Match: External call is made with a specific gas amount in function rageQuit, checking if gas left is above a fixed constant RAGEQUIT_GAS.\nSemantic Risk: The contract uses fixed RAGEQUIT_GAS for calling external contracts which can lead to denial-of-service if gas estimation fails or is insufficient.\nContext Alignment: Use of 'gasleft()' and 'try catch' structure fits the denial-of-service risk associated with insufficient gas handling.\nCritical Errors: Potential for function rageQuit to fail if gas estimation is misaligned with actual requirements, leading to non-responsive contract behavior for external calls.\nVulnerability Description: Matches SWC-126 as denial-of-service conditions can arise due to fixed gas limitations."
+            }
+        }
+    },
+    {
+        "vul_type": "Incorrect Inheritance Order",
+        "id": "SWC-125",
+        "description": {
+            "code_block_3": {
+                "code": "contract Visor is\n    IUniversalVault,\n    EIP712(\"UniversalVault\", \"1.0.0\"),\n    ERC1271,\n    OwnableERC721,\n    Initializable,\n    IERC721Receiver\n{\n    using SafeMath for uint256;\n    using Address for address;\n    using Address for address payable;\n    using EnumerableSet for EnumerableSet.Bytes32Set;",
+                "isSafe": false,
+                "reason": "The contract 'Visor' has an incorrect inheritance order which includes 'ERC1271', 'OwnableERC721', and 'Initializable'. This order can lead to misalignments in storage and errors in method resolution, causing unexpected behavior related to privileged roles and initialization. The sequence aligns with the 'Incorrect Inheritance Order' pattern which could result in role confusion and method resolution issues."
+            }
+        }
+    },
+    {
+        "vul_type": "Typographical Error",
+        "id": "SWC-129",
+        "description": {
+            "code_block_57": {
+                "code": "function transferERC721(\n    address to,\n    address nftContract,\n    uint256 tokenId\n) external {\n    if(msg.sender != _getOwner()) {\n      require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\");\n    }\n    for(uint256 i=0; i<timelockERC721Keys[nftContract].length; i++) {\n      if(tokenId == timelockERC721s[timelockERC721Keys[nftContract][i]].tokenId) {\n          require(\n            timelockERC721s[timelockERC721Keys[nftContract][i]].expires <= block.timestamp, \n            \"NFT locked and not expired\"\n          );\n          require( timelockERC721s[timelockERC721Keys[nftContract][i]].recipient == msg.sender, \"NFT locked and must be withdrawn by timelock recipient\");\n      }\n    }\n    _removeNft(nftContract, tokenId);\n    IERC721(nftContract).safeTransferFrom(address(this), to, tokenId);\n}",
+                "isSafe": false,
+                "reason": "The function `transferERC721` contains a dangerous sequence matching insufficient validation followed by untrusted data. The logic statement with `require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\");` relies on untrusted external input (msg.sender) without sufficient validation, which can lead to unintended logic execution. Operator mismatch in logic statements might cause false positives if the validation condition is incorrectly using `<` instead of `>`. This matches the vulnerability pattern described by SWC-129, where typographical errors in smart contract code lead to untrusted data usage and insufficient validation."
+            },
+            "code_block_58": {
+                "code": "if(msg.sender != _getOwner()) {\n  require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\"); \n} \nfor(uint256 i=0; i<timelockERC721Keys[nftContract].length; i++) {\n  if(tokenId == timelockERC721s[timelockERC721Keys[nftContract][i]].tokenId) {\n      require(\n        timelockERC721s[timelockERC721Keys[nftContract][i]].expires <= block.timestamp, \n        \"NFT locked and not expired\"\n      );\n      require( timelockERC721s[timelockERC721Keys[nftContract][i]].recipient == msg.sender, \"NFT locked and must be withdrawn by timelock recipient\");\n  }\n}",
+                "isSafe": false,
+                "reason": "The logic statement `require( timelockERC721s[timelockERC721Keys[nftContract][i]].expires <= block.timestamp, \"NFT locked and not expired\");` contains a critical operation (insufficient validation of expires timestamp) followed by untrusted data manipulation. This sequencing without proper validation matches the vulnerability pattern for SWC-129. Consequently, the guest function `transferERC721` suffers from insecure processing of untrusted data and insufficient validation which is highlighted under typographical errors potentially leading to security flaws."
+            }
+        }
+    },
+    {
+        "vul_type": "DoS With Block Gas Limit",
+        "id": "SWC-128",
+        "description": {
+            "code_block_13": {
+                "code": "function _removeNft(address nftContract, uint256 tokenId) internal {\n  uint256 len = nfts.length;\n  for (uint256 i = 0; i < len; i++) {\n    Nft memory nftInfo = nfts[i];\n    if (nftContract == nftInfo.nftContract && tokenId == nftInfo.tokenId) {\n      if(i != len - 1) {\n        nfts[i] = nfts[len - 1];\n      }\n      nfts.pop();\n      emit RemoveNftToken(nftContract, tokenId);\n      break;\n    }\n  }\n}",
+                "isSafe": false,
+                "reason": "Sequence Match: The code contains a potentially unbounded loop structure (`for (uint256 i = 0; i < len; i++)`) which is marked in detection rules with a threshold pattern indicating risk of exceeding block gas limit. Semantic Risk: This loop is modifying an array, which could potentially grow indefinitely, causing gas exhaustion. Context Alignment: The keywords 'length' and 'loop' indicate potential risk related to block gas limits as described in the vulnerability pattern. Vulnerability Description: Matches SWC-128: The operation may exceed the block gas limit as it processes a potentially large array without constraints on iteration count."
+            },
+            "code_block_25": {
+                "code": "function getNftIdByTokenIdAndAddr(address nftContract, uint256 tokenId) external view returns(uint256) {\n    uint256 len = nfts.length;\n    for (uint256 i = 0; i < len; i++) {\n        if (nftContract == nfts[i].nftContract && tokenId == nfts[i].tokenId) {\n            return i;\n        }\n    }\n    require(false, \"Token not found\");\n}",
+                "isSafe": false,
+                "reason": "Sequence Match: The code uses a potentially unbounded loop `for (uint256 i = 0; i < len; i++)` to search for NFTs in an array, matching dangerous syntax patterns of the vulnerability pattern indicating high gas consumption. Semantic Risk: The loop iterates over an NFT array with unbounded length, risking operations exceeding the block gas limit. Context Alignment: The keywords 'length' and 'loop' in combination with gas limit considerations align with the risk factors outlined in SWC-128. Vulnerability Description: Matches SWC-128: Iterating over a potentially very long list of NFTs can lead to denial of service by hitting block gas limits."
+            }
+        }
+    },
+    {
+        "vul_type": "Write to Arbitrary Storage Location",
+        "id": "SWC-124",
+        "description": {
+            "code_block_45": {
+                "code": "    emit RageQuit(delegate, token, notified, error);\n  }",
+                "isSafe": false,
+                "reason": "The function rageQuit has a potential vulnerability due to the use of delegatecall to an unverified or external contract through IRageQuit(delegate).rageQuit. This external call could execute arbitrary code, leading to unauthorized access to state variables. While delegatecall operations precede the state update via assert(_lockSet.remove(lockID)) and delete _locks[lockID], there's no guard or validation ensuring the safety of such operation sequences. The vulnerability description aligns with potential storage takeovers and corruption of critical contract state due to lack of security measures around state modifications post-delegatecall, confirming the risk outlined by SWC-124."
+            }
+        }
+    },
+    {
+        "vul_type": "Weak Sources of Randomness from Chain Attributes",
+        "id": "SWC-120",
+        "description": {}
+    },
+    {
+        "vul_type": "Unchecked Call Return Value",
+        "id": "SWC-104",
+        "description": {
+            "code_block_43": {
+                "code": "<external_call>    if (delegate.isContract()) {\n        require(gasleft() >= RAGEQUIT_GAS, \"UniversalVault: insufficient gas\");\n        try IRageQuit(delegate).rageQuit{gas: RAGEQUIT_GAS}() {\n            notified = true;\n        } catch Error(string memory res) {\n            notified = false;\n            error = res;\n        } catch (bytes memory) {\n            notified = false;\n        }\n    }",
+                "isSafe": false,
+                "reason": "Code attempts to handle external call return using try-catch block. However, it doesn't check return in all cases, which could lead to unchecked call consequences if the first catch doesn't trigger. This code performs execution of `rageQuit()` with unchecked exception handling and inadequate verification of completion. Critical operation unclearly handles return values, presenting a medium risk as per SWC-104 Unchecked Call Return Value vulnerability pattern."
+            }
+        }
+    },
+    {
+        "vul_type": "Lack of Proper Signature Verification",
+        "id": "SWC-122",
+        "description": {}
+    },
+    {
+        "vul_type": "Missing Protection against Signature Replay Attacks",
+        "id": "SWC-121",
+        "description": {
+            "code_block_16": {
+                "code": "function getPermissionHash(\n    bytes32 eip712TypeHash,\n    address delegate,\n    address token,\n    uint256 amount,\n    uint256 nonce\n) public view override returns (bytes32 permissionHash) {\n    return\n        EIP712._hashTypedDataV4(\n            keccak256(abi.encode(eip712TypeHash, delegate, token, amount, nonce))\n        );\n}",
+                "isSafe": false,
+                "reason": "Sequence Match: The function involves generating a hash with `keccak256`, potentially related to handling signatures. However, there is no explicit or sufficient validation of the signature's integrity or origin, indicating possible 'signature_malleability'. Semantic Risk: The lack of proper validation mechanisms or checks for replay attacks on the generated permission hash leaves it vulnerable to reuse. Context Alignment: The use of hashing functions (`keccak256`) without subsequent checking aligns with the vulnerability pattern for missing protection against signature replay attacks, lacking explicit signature verification mechanisms as described in `vulnerability_pattern.description`."
+            }
+        }
+    },
+    {
+        "vul_type": "Signature Malleability",
+        "id": "SWC-117",
+        "description": {}
+    },
+    {
+        "vul_type": "Incorrect Constructor Name",
+        "id": "SWC-118",
+        "description": {}
+    },
+    {
+        "vul_type": "Shadowing State Variables",
+        "id": "SWC-119",
+        "description": {}
+    },
+    {
+        "vul_type": "Authorization through tx.origin",
+        "id": "SWC-115",
+        "description": {}
+    },
+    {
+        "vul_type": "Transaction Order Dependence",
+        "id": "SWC-114",
+        "description": {
+            "code_block_52": {
+                "code": "if(msg.sender != _getOwner()) {\n\n    <untrusted_data>require( \n        erc20Approvals[keccak256(abi.encodePacked(msg.sender, token))] >= amount,\n        \"Account not approved to transfer amount\"); \n    } \n",
+                "isSafe": false,
+                "reason": "The code relies on untrusted input (`msg.sender`) for access control, potentially enabling a race condition where unauthorized users could exploit transaction order to manipulate state changes before the balance checks occur. The lack of sequential protection after the approval verification poses a risk of undetected transaction execution order manipulation."
+            },
+            "code_block_53": {
+                "code": "require(\n    IERC20(token).balanceOf(address(this)) >= (getBalanceLocked(token).add(amount)).add(timelockERC20Balances[token]),\n    \"UniversalVault: insufficient balance\"\n);\n<state_update>erc20Approvals[keccak256(abi.encodePacked(msg.sender, token))] = erc20Approvals[keccak256(abi.encodePacked(msg.sender, token))].sub(amount);",
+                "isSafe": false,
+                "reason": "The sequence observed exhibits a `state_update` followed by an `external_call` within the same transactional scope without sufficient race condition mitigation mechanisms. The ERC20 balance check precedes the approval state update, which could be susceptible to transaction order dependence issues if manipulated externally, creating unintended execution risks."
+            }
+        }
+    },
+    {
+        "vul_type": "Requirement Violation",
+        "id": "SWC-123",
+        "description": {
+            "code_block_52": {
+                "code": "    if(msg.sender != _getOwner()) {\n\n    <untrusted_data>require( \n        erc20Approvals[keccak256(abi.encodePacked(msg.sender, token))] >= amount,\n        \"Account not approved to transfer amount\"); \n    } \n",
+                "isSafe": false,
+                "reason": "Untrusted data from 'msg.sender' is used in a require statement to validate ERC20 transfer approvals. While a check is performed, it only ensures the approval amount but does not comprehensively validate the legitimacy of the msg.sender nor the intent of the transfer. This partial validation can lead to improper adherence to requirements allowing unauthorized or semi-authorized accesses."
+            },
+            "code_block_58": {
+                "code": "    if(msg.sender != _getOwner()) {\n      <untrusted_data>require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\"); \n    } \n",
+                "isSafe": false,
+                "reason": "Untrusted data from 'msg.sender' is used in a require statement to validate NFT transfer approvals. Similar to ERC20, this attempt at validation focuses only on approval existence rather than validating the entire context of msg.sender's intent and the transfer's conditions."
+            },
+            "code_block_59": {
+                "code": "<untrusted_data>    for(uint256 i=0; i<timelockERC721Keys[nftContract].length; i++) {\n      if(tokenId == timelockERC721s[timelockERC721Keys[nftContract][i]].tokenId) {\n          <time_dependency>require(\n            timelockERC721s[timelockERC721Keys[nftContract][i]].expires <= block.timestamp, \n            \"NFT locked and not expired\"\n          );\n          <untrusted_data>require( timelockERC721s[timelockERC721Keys[nftContract][i]].recipient == msg.sender, \"NFT locked and must be withdrawn by timelock recipient\");\n      }\n    }",
+                "isSafe": false,
+                "reason": "Untrusted data from 'msg.sender' is being checked against multiple timelocked NFT entries to ensure transfer conditions. While it goes through validation, it still leaves room for logical flaws if msg.sender maliciously aligns with the checks without sufficient overarching validation. This makes the check prone to bypass or manipulation."
+            },
+            "code_block_63": {
+                "code": "<access_control>function timeUnlockERC721(address recipient, address nftContract, uint256 tokenId, uint256 expires) public {\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, nftContract, tokenId, expires)); \n  <time_dependency>require(\n    timelockERC721s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC721s[key].recipient, \"Not recipient\");\n\n  <state_update>_removeNft(nftContract, tokenId);\n  <state_update>delete timelockERC721s[key];\n\n  <external_call>IERC721(nftContract).safeTransferFrom(address(this), recipient, tokenId);\n  emit TimeUnlockERC721(recipient, nftContract, tokenId, expires);\n}",
+                "isSafe": false,
+                "reason": "Untrusted data from 'msg.sender' is used directly to check if msg.sender is the recipient of a timelocked NFT. Though the conditions for the unlock are validated, the dependency on msg.sender and lack of comprehensive validation for all potential edge cases leave this function vulnerable to exploitation or misuse."
+            },
+            "code_block_65": {
+                "code": "<access_control>function timeUnlockERC20(address recipient, address token, uint256 amount, uint256 expires) public {\n\n  <external_call>require(\n    IERC20(token).balanceOf(address(this)) >= getBalanceLocked(token).add(amount),\n    \"Insufficient balance\"\n  );\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, token, amount, expires)); \n  <time_dependency>require(\n    timelockERC20s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC20s[key].recipient, \"Not recipient\");\n  \n  <state_update>delete timelockERC20s[key];\n\n  <state_update>timelockERC20Balances[token] = timelockERC20Balances[token].sub(amount);\n  <external_call>TransferHelper.safeTransfer(token, recipient, amount);\n  emit TimeUnlockERC20(recipient, token, amount, expires);\n}",
+                "isSafe": false,
+                "reason": "Untrusted data from 'msg.sender' is used directly to check if the caller is the recipient of a timelocked allocation. Although adequate validation is performed to check release conditions, insufficient validation of the sender's context and potential overreliance on the msg.sender input weaken this function's adherence to strict requirement enforcement."
+            }
+        }
+    },
+    {
+        "vul_type": "Delegatecall to Untrusted Callee",
+        "id": "SWC-112",
+        "description": {}
+    },
+    {
+        "vul_type": "Use of Deprecated Solidity Functions",
+        "id": "SWC-111",
+        "description": {
+            "code_block_1": {
+                "code": "// SPDX-License-Identifier: GPL-3.0-only\npragma solidity 0.7.6;\npragma abicoder v2;",
+                "isSafe": false,
+                "reason": "The code uses a deprecated Solidity version (0.7.6), which could lead to compatibility issues. Limited semantic risk as no specific dangerous operations are performed, but still flagged due to the alignment with the vulnerability pattern description."
+            }
+        }
+    },
+    {
+        "vul_type": "Assert Violation",
+        "id": "SWC-110",
+        "description": {}
+    },
+    {
+        "vul_type": "DoS with Failed Call",
+        "id": "SWC-113",
+        "description": {
+            "code_block_43": {
+                "code": "<external_call>    if (delegate.isContract()) {\n        require(gasleft() >= RAGEQUIT_GAS, \"UniversalVault: insufficient gas\");\n        try IRageQuit(delegate).rageQuit{gas: RAGEQUIT_GAS}() {\n            notified = true;\n        } catch Error(string memory res) {\n            notified = false;\n            error = res;\n        } catch (bytes memory) {\n            notified = false;\n        }\n    }",
+                "isSafe": false,
+                "reason": "Dangerous use of try-catch around low-level call (IRageQuit.rageQuit). Even though the call is caught, it lacks a success state variable to ensure appropriate handling, which can lead to denial of service by failing to distinguish between a false positive error and a genuine failed call, potentially causing contract logic issues downstream. Matches the dangerous sequence and semantic description of SWC-113."
+            }
+        }
+    },
+    {
+        "vul_type": "Unencrypted Private Data On-Chain",
+        "id": "SWC-136",
+        "description": {}
+    },
+    {
+        "vul_type": "Uninitialized Storage Pointer",
+        "id": "SWC-109",
+        "description": {}
+    },
+    {
+        "vul_type": "State Variable Default Visibility",
+        "id": "SWC-108",
+        "description": {}
+    },
+    {
+        "vul_type": "Unprotected SELFDESTRUCT Instruction",
+        "id": "SWC-106",
+        "description": {}
+    },
+    {
+        "vul_type": "Block Values as Proxy for Time",
+        "id": "SWC-116",
+        "description": {
+            "code_block_63": {
+                "code": "<access_control>function timeUnlockERC721(address recipient, address nftContract, uint256 tokenId, uint256 expires) public {\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, nftContract, tokenId, expires)); \n  <time_dependency>require(\n    timelockERC721s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC721s[key].recipient, \"Not recipient\");\n\n  <state_update>_removeNft(nftContract, tokenId);\n  <state_update>delete timelockERC721s[key];\n\n  <external_call>IERC721(nftContract).safeTransferFrom(address(this), recipient, tokenId);\n  emit TimeUnlockERC721(recipient, nftContract, tokenId, expires);\n}",
+                "isSafe": false,
+                "reason": "The function `timeUnlockERC721` uses `block.timestamp` in a `require` statement to check if a timelock has expired. This constitutes a `time_dependency` because miners can manipulate block timestamps within a certain range, violating secure time-based logic as per the SWC-116 vulnerability pattern. The use of `block.timestamp` in critical logic without additional safeguards or logic to mitigate manipulation aligns with the vulnerability pattern description."
+            },
+            "code_block_65": {
+                "code": "<access_control>function timeUnlockERC20(address recipient, address token, uint256 amount, uint256 expires) public {\n\n  <external_call>require(\n    IERC20(token).balanceOf(address(this)) >= getBalanceLocked(token).add(amount),\n    \"Insufficient balance\"\n  );\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, token, amount, expires)); \n  <time_dependency>require(\n    timelockERC20s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC20s[key].recipient, \"Not recipient\");\n  \n  <state_update>delete timelockERC20s[key];\n\n  <state_update>timelockERC20Balances[token] = timelockERC20Balances[token].sub(amount);\n  <external_call>TransferHelper.safeTransfer(token, recipient, amount);\n  emit TimeUnlockERC20(recipient, token, amount, expires);\n}",
+                "isSafe": false,
+                "reason": "The function `timeUnlockERC20` involves `block.timestamp` in a `require` to check expiration conditions, creating a `time_dependency`. This use of `block.timestamp` allows for possible abuse by miners to influence logic flow, which matches the vulnerability described by the SWC-116 pattern. The critical logic depends on an external element (`block.timestamp`) that might be manipulated without addressing potential manipulation drawbacks or implementing countermeasures, corroborating the vulnerability identification."
+            }
+        }
+    },
+    {
+        "vul_type": "Reentrancy",
+        "id": "SWC-107",
+        "description": {
+            "code_block_60": {
+                "code": "<state_update>    _removeNft(nftContract, tokenId);\n    <external_call>IERC721(nftContract).safeTransferFrom(address(this), to, tokenId);\n",
+                "isSafe": false,
+                "reason": "Sequence Match: The <external_call> to IERC721.safeTransferFrom() follows a <state_update> operation, indicating potential reentrancy vulnerability.\nSemantic Risk: The potential reentrant call to another contract can manipulate the state by attacking during or after the state change in _removeNft().\nContext Alignment: The use of safeTransferFrom() in an unguarded external call aligns with known risky operations for reentrancy.\nCritical Errors: None detected amplifying severity; however, best practices suggest reentrancy guards.\nVulnerability Description: Matches SWC-107: The contract allows external manipulation during an external call, creating a risk of reentrancy attacks if the external contract is untrusted or implements its own fallback mechanics."
+            }
+        }
+    },
+    {
+        "vul_type": "Outdated Compiler Version",
+        "id": "SWC-102",
+        "description": {
+            "code_block_1": {
+                "code": "// SPDX-License-Identifier: GPL-3.0-only\npragma solidity 0.7.6;\npragma abicoder v2;",
+                "isSafe": false,
+                "reason": "The code uses Solidity compiler version 0.7.6, which is considered outdated. The vulnerability pattern SWC-102 is concerned with using outdated compiler versions that may expose contracts to known vulnerabilities fixed in newer releases. It is recommended to use a more recent version to ensure security patches and optimizations are applied. This aligns with the description that outdated compiler versions can have vulnerabilities."
+            }
+        }
+    },
+    {
+        "vul_type": "Floating Pragma",
+        "id": "SWC-103",
+        "description": {
+            "code_block_1": {
+                "code": "// SPDX-License-Identifier: GPL-3.0-only\npragma solidity 0.7.6;\npragma abicoder v2;",
+                "isSafe": false,
+                "reason": "The specified pragma solidity version is a fixed version `pragma solidity 0.7.6;` and does not use a floating version (`^`). This causes it not to match the defined vulnerability pattern for 'Floating Pragma'."
+            }
+        }
+    },
+    {
+        "vul_type": "Code With No Effects",
+        "id": "SWC-135",
+        "description": {
+            "code_block_9": {
+                "code": "function initializeLock() external initializer {}",
+                "isSafe": false,
+                "reason": "The `initializeLock` function is annotated with `<initializer>` but contains no actual code or state updates. This function serves no functional purpose and is essentially an empty block, causing confusion and maintenance issues. Matches SWC-135: Code With No Effects."
+            },
+            "code_block_11": {
+                "code": "receive() external payable {}",
+                "isSafe": false,
+                "reason": "The `receive` function is defined but contains no code to handle the received Ether. It serves no practical purpose since it does not state any relevant logic or actions. Matches SWC-135: Code With No Effects."
+            }
+        }
+    },
+    {
+        "vul_type": "Hash Collisions With Multiple Variable Length Arguments",
+        "id": "SWC-133",
+        "description": {}
+    },
+    {
+        "vul_type": "Message call with hardcoded gas amount",
+        "id": "SWC-134",
+        "description": {
+            "code_block_41": {
+                "code": "bytes32 lockID = calculateLockID(delegate, token);",
+                "isSafe": false,
+                "reason": "Sequence Match: The code contains an external call to IRageQuit with a hardcoded gas amount of RAGEQUIT_GAS. Semantic Risk: This call is made using try-catch, indicating that the operation's success is critical for state consistency, yet insufficient gas could lead to partial execution or failure. Context Alignment: The presence of 'gas' in require(gasleft() >= RAGEQUIT_GAS) directly aligns with the vulnerability pattern. Critical Errors: This pattern matches the requirement of an external call with hardcoded gas, confirming SWC-134."
+            },
+            "code_block_43": {
+                "code": "<external_call>    if (delegate.isContract()) {\n        require(gasleft() >= RAGEQUIT_GAS, \"UniversalVault: insufficient gas\");\n        try IRageQuit(delegate).rageQuit{gas: RAGEQUIT_GAS}() {\n            notified = true;\n        } catch Error(string memory res) {\n            notified = false;\n            error = res;\n        } catch (bytes memory) {\n            notified = false;\n        }\n    }",
+                "isSafe": false,
+                "reason": "Sequence Match: The external call to IRageQuit(delegate).rageQuit is executed with a fixed gas amount (RAGEQUIT_GAS). Semantic Risk: The hardcoded gas could potentially create scenarios where the call does not continue as expected, either failing or executing incompletely. Context Alignment: Keywords 'gas', 'call', and 'low-level' are indicative of external operations where gas estimation is pertinent. Critical Errors: The fixed gas usage aligns perfectly with the criteria for SWC-134 vulnerability, reinforcing its identification."
+            }
+        }
+    },
+    {
+        "vul_type": "Integer Overflow and Underflow",
+        "id": "SWC-101",
+        "description": {
+            "code_block_30": {
+                "code": "<state_update>    if (_lockSet.contains(lockID)) {\n        _locks[lockID].balance = _locks[lockID].balance.add(amount);\n    } else {\n        assert(_lockSet.add(lockID));\n        _locks[lockID] = LockData(msg.sender, token, amount);\n    }",
+                "isSafe": false,
+                "reason": "Sequence Match: The code uses `SafeMath.add` to increment `_locks[lockID].balance`, which prevents overflow; however, a `<state_update>` operation without boundary checks could become vulnerable if `SafeMath` is improperly utilized or removed. Semantic Risk: The balance update relies on user-provided `amount` which could exploit integer operations if safeguards are removed, leading to potential overflow. Context Alignment: The function intends to handle balance increments, matching context markers like 'add'. Critical Errors: No explicit critical errors found, but relies heavily on `SafeMath` correctness."
+            },
+            "code_block_37": {
+                "code": "<state_update>    if (_locks[lockID].balance > amount) {\n        _locks[lockID].balance = _locks[lockID].balance.sub(amount);\n    } else {\n        delete _locks[lockID];\n        assert(_lockSet.remove(lockID));\n    }",
+                "isSafe": false,
+                "reason": "Sequence Match: Uses `SafeMath.sub` to decrement `_locks[lockID].balance`, which prevents underflow; however, without proper checks, can become vulnerable if `SafeMath` is misused or removed. Semantic Risk: The subtract operation is conditioned `if (_locks[lockID].balance > amount)` but could risk inconsistency if altered, leading to underflows. Context Alignment: The function aligns with context markers like 'sub', representing decrement operations. Critical Errors: Removes the lock if balance is not sufficient, potentially missing validation, making integrity reliant on `SafeMath` usage."
+            },
+            "code_block_64": {
+                "code": "function timeLockERC20(address recipient, address token, uint256 amount, uint256 expires) public onlyOwner {\n\n  <external_call>require(\n    IERC20(token).allowance(msg.sender, address(this)) >= amount, \n    \"Amount not approved\"\n  );\n\n  <time_dependency>require(\n    expires > block.timestamp, \n    \"Expires must be in future\"\n  );\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, token, amount, expires)); \n\n  require(\n    timelockERC20s[key].expires == 0,\n    \"TimelockERC20 already exists\"\n  );\n\n  timelockERC20s[key] = TimelockERC20({\n      recipient: recipient,\n      token: token,\n      amount: amount,\n      expires: expires\n  });\n  <state_update>timelockERC20Keys[token].push(key);\n  <state_update>timelockERC20Balances[token] = timelockERC20Balances[token].add(amount);\n  <external_call>IERC20(token).transferFrom(msg.sender, address(this), amount);\n  emit TimeLockERC20(recipient, token, amount, expires);\n}",
+                "isSafe": false,
+                "reason": "Sequence Match: The balance update uses `SafeMath.add`, mitigating overflow risk, yet depends heavily on its safe implementation. Semantic Risk: User-controlled `amount` is added to `timelockERC20Balances[token]` without additional boundary checks, risking overflow if SafeMath support is altered or bypassed. Context Alignment: The function strongly matches context markers regarding 'increment', with `add` operations present. Critical Errors: Potential integer overflow risks without additional condition checks prior to arithmetic operations."
+            },
+            "code_block_65": {
+                "code": "<access_control>function timeUnlockERC20(address recipient, address token, uint256 amount, uint256 expires) public {\n\n  <external_call>require(\n    IERC20(token).balanceOf(address(this)) >= getBalanceLocked(token).add(amount),\n    \"Insufficient balance\"\n  );\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, token, amount, expires)); \n  <time_dependency>require(\n    timelockERC20s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC20s[key].recipient, \"Not recipient\");\n  \n  <state_update>delete timelockERC20s[key];\n\n  <state_update>timelockERC20Balances[token] = timelockERC20Balances[token].sub(amount);\n  <external_call>TransferHelper.safeTransfer(token, recipient, amount);\n  emit TimeUnlockERC20(recipient, token, amount, expires);\n}",
+                "isSafe": false,
+                "reason": "Sequence Match: Utilizes `SafeMath.sub` to potentially mitigate underflow but relies on its proper application. Semantic Risk: Subtract operation risks inconsistency around the user-specified `amount` and requires careful `SafeMath` handling to avoid underflows. Context Alignment: Matches context markers concerning 'decrement'. Critical Errors: Requires stringent checks on balance values and user authorizations to prevent unintended underflows or inconsistencies."
+            }
+        }
+    },
+    {
+        "vul_type": "Presence of Unused Variables",
+        "id": "SWC-131",
+        "description": {}
+    },
+    {
+        "vul_type": "Right-To-Left-Override Control Character",
+        "id": "SWC-130",
+        "description": {}
+    },
+    {
+        "vul_type": "Function Default Visibility",
+        "id": "SWC-100",
+        "description": {
+            "code_block_51": {
+                "code": "<access_control>function delegatedTransferERC20(\n    address token,\n    address to,\n    uint256 amount\n) external {\n",
+                "isSafe": false,
+                "reason": "The function `delegatedTransferERC20` lacks an explicit visibility modifier. While it is annotated with `<access_control>`, implying some form of access control, the absence of an explicit visibility level can lead to unintended external accessibility. This matches the pattern defined in the vulnerability pattern, where a function lacks specified visibility. Semantic analysis confirms that this exposes the function to potential risk of unauthorized access, as it may perform sensitive operations without proper limitation on who can call it. The operation aligns with `context_markers` indications due to the function's potential for modifying state with regard to ERC20 tokens without sufficient restriction on visibility. This exposes a medium severity access control vulnerability as described in SWC-100."
+            },
+            "code_block_57": {
+                "code": "<access_control>function transferERC721(\n    address to,\n    address nftContract,\n    uint256 tokenId\n) external {\n",
+                "isSafe": false,
+                "reason": "The function `transferERC721` lacks an explicit visibility modifier, which creates a potential access control issue similar to that described in SWC-100. The annotation `<access_control>` indicates access-related operations, but without explicit visibility indicated in the function's definition, it results in exposure. This meets the dangerous sequence and semantic risk described, as the function could be publicly callable, enabling unauthorized NFT transfers. Context markers are satisfied due to indications of an access-related function which modifies important NFT ownership records, thereby matching the vulnerability pattern's risk profile for missing explicit visibility."
+            },
+            "code_block_63": {
+                "code": "<access_control>function timeUnlockERC721(address recipient, address nftContract, uint256 tokenId, uint256 expires) public {\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, nftContract, tokenId, expires)); \n  <time_dependency>require(\n    timelockERC721s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC721s[key].recipient, \"Not recipient\");\n\n  <state_update>_removeNft(nftContract, tokenId);\n  <state_update>delete timelockERC721s[key];\n\n  <external_call>IERC721(nftContract).safeTransferFrom(address(this), recipient, tokenId);\n  emit TimeUnlockERC721(recipient, nftContract, tokenId, expires);\n}",
+                "isSafe": false,
+                "reason": "Although the visibility of function `timeUnlockERC721` is declared as `public`, it includes several risky operations involving access and transfer of NFTs, potentially allowing unwanted manipulation by unintended callers if combined with untrusted input. The combination of `<access_control>` and `<untrusted_data>` further increases the potential misuse if input is manipulated. Despite adhering to one aspect of the vulnerability pattern (having `public` declared), semantic analysis confirms the underlying access control risk as outlined in SWC-100. The context markers for handling important state and utility changes align, affirming a need for comprehensive access safeguards despite explicit visibility."
+            },
+            "code_block_65": {
+                "code": "<access_control>function timeUnlockERC20(address recipient, address token, uint256 amount, uint256 expires) public {\n\n  <external_call>require(\n    IERC20(token).balanceOf(address(this)) >= getBalanceLocked(token).add(amount),\n    \"Insufficient balance\"\n  );\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, token, amount, expires)); \n  <time_dependency>require(\n    timelockERC20s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC20s[key].recipient, \"Not recipient\");\n  \n  <state_update>delete timelockERC20s[key];\n\n  <state_update>timelockERC20Balances[token] = timelockERC20Balances[token].sub(amount);\n  <external_call>TransferHelper.safeTransfer(token, recipient, amount);\n  emit TimeUnlockERC20(recipient, token, amount, expires);\n}",
+                "isSafe": false,
+                "reason": "The `timeUnlockERC20` function's visibility is `public`, yet the operation includes using untrusted data for crucial state updates and asset transfers. The explicit public visibility, while nominally satisfying visibility requirement, leaves the access vulnerable without specific access modifiers like `onlyOwner`. The sequence arrangement within the function enables potential exploitation due to input handling as described in the vulnerability’s context markers, resulting in unauthorized operations after timelock expiry without sufficient restrictions. This aligns with SWC-100, illustrating access risk through such overly permissive visibility declarations, necessitating rigorous access controls."
+            }
+        }
+    },
+    {
+        "vul_type": "Unexpected Ether Balance",
+        "id": "SWC-132",
+        "description": {
+            "code_block_57": {
+                "code": "<access_control>function transferERC721(\n    address to,\n    address nftContract,\n    uint256 tokenId\n) external {\n    if(msg.sender != _getOwner()) {\n      <untrusted_data>require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\"); \n    } \n    <untrusted_data>    for(uint256 i=0; i<timelockERC721Keys[nftContract].length; i++) {\n      if(tokenId == timelockERC721s[timelockERC721Keys[nftContract][i]].tokenId) {\n          <time_dependency>require(\n            timelockERC721s[timelockERC721Keys[nftContract][i]].expires <= block.timestamp, \n            \"NFT locked and not expired\"\n          );\n          <untrusted_data>require( timelockERC721s[timelockERC721Keys[nftContract][i]].recipient == msg.sender, \"NFT locked and must be withdrawn by timelock recipient\");\n      }\n    }\n    <state_update>    _removeNft(nftContract, tokenId);\n    <external_call>IERC721(nftContract).safeTransferFrom(address(this), to, tokenId);\n",
+                "isSafe": false,
+                "reason": "Sequence Match: <external_call> followed by <untrusted_data> and <state_update> where <external_call> modifies state by transferring NFT. Semantic Risk: Untrusted handling of recipient and appraisal of NFT transfer conditions with insufficient validation, leading to unexpected contract state changes. Context Alignment: Modifications to NFT contract include Ether transfers which may impact the contract's balance. Critical Errors: Follows untrusted access control and state updates without sufficient validation. Vulnerability Description: Matches SWC-132: The contract's unexpected balance changes due to improper handling of NFT transfers."
+            },
+            "code_block_43": {
+                "code": "<external_call>    if (delegate.isContract()) {\n        require(gasleft() >= RAGEQUIT_GAS, \"UniversalVault: insufficient gas\");\n        try IRageQuit(delegate).rageQuit{gas: RAGEQUIT_GAS}() {\n            notified = true;\n        } catch Error(string memory res) {\n            notified = false;\n            error = res;\n        } catch (bytes memory) {\n            notified = false;\n        }\n    }\n",
+                "isSafe": false,
+                "reason": "Sequence Match: <external_call> to delegate contract with insufficient gas checks. Semantic Risk: Contract interaction with delegate through <external_call> exposes the contract to unexpected state changes or fund mismanagement. Context Alignment: The usage of 'RAGEQUIT' indicates balance manipulation operations, contributing to unexpected Ether balance. Critical Errors: Invocation relies on external delegate call without fully checking for outcomes potentially leading to fund loss. Vulnerability Description: Matches SWC-132: The contract may have unexpected fund impacts by not guaranteeing outcomes from external calls."
+            },
+            "code_block_65": {
+                "code": "<access_control>function timeUnlockERC20(address recipient, address token, uint256 amount, uint256 expires) public {\n\n  <external_call>require(\n    IERC20(token).balanceOf(address(this)) >= getBalanceLocked(token).add(amount),\n    \"Insufficient balance\"\n  );\n\n  bytes32 key = keccak256(abi.encodePacked(recipient, token, amount, expires)); \n  <time_dependency>require(\n    timelockERC20s[key].expires <= block.timestamp,\n    \"Not expired yet\"\n  );\n\n  <untrusted_data>require(msg.sender == timelockERC20s[key].recipient, \"Not recipient\");\n  \n  <state_update>delete timelockERC20s[key];\n\n  <state_update>timelockERC20Balances[token] = timelockERC20Balances[token].sub(amount);\n  <external_call>TransferHelper.safeTransfer(token, recipient, amount);\n  emit TimeUnlockERC20(recipient, token, amount, expires);\n}",
+                "isSafe": false,
+                "reason": "Sequence Match: <external_call> followed by <untrusted_data> and <state_update> where unauthorized data can impact state by manipulating balances. Semantic Risk: Insufficient tracking of time-dependent unlocking and balance verification can lead to unexpected Ether balance changes. Context Alignment: Functions for handling locked balances without robust verification can impact the overall contract state leading to unexpected behavior including balance alteration. Critical Errors: Flaws in the permission model and sequence in balance checks may expose contract balance unexpectedly. Vulnerability Description: Matches SWC-132: Proposed transaction sequence might accidentally modify balance due to improper checks on expiration or recipient."
+            }
+        }
+    }
+]

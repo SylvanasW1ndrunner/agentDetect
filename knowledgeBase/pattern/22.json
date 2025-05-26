@@ -1,0 +1,22 @@
+{
+  "id": "SWC-117",
+  "name": "Signature Malleability",
+  "severity": "medium",
+  "description": "Improper verification of cryptographic signatures can lead to signature malleability attacks, allowing modified but still valid signatures to bypass checks.",
+  "code_elements": {
+    "critical_operations": ["signature_malleability"],
+    "syntax_patterns": ["ecrecover(v, r, s) -> unchecked_verification"],
+    "dangerous_sequence": ["signature_malleability"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "use(ecrecover(v, r, s)) without validating signature integrity",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["signature", "verify", "ecrecover", "v", "r", "s"],
+    "functions": ["verifySignature"],
+    "api_calls": ["ecrecover(", "assertSignature("]
+  }
+}

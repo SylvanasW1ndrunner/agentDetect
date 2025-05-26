@@ -1,0 +1,22 @@
+{
+  "id": "SWC-121",
+  "name": "Missing Protection against Signature Replay Attacks",
+  "severity": "high",
+  "description": "The contract lacks proper verification mechanisms for cryptographic signatures, allowing replay attacks where previously signed transactions can be reused maliciously.",
+  "code_elements": {
+    "critical_operations": ["signature_malleability", "insufficient_validation"],
+    "syntax_patterns": ["signature_malleability -> insufficient_validation"],
+    "dangerous_sequence": ["signature_malleability", "insufficient_validation"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(signature_malleability, insufficient_validation)",
+      "threshold": 0.85
+    }
+  ],
+  "context_markers": {
+    "keywords": ["ecrecover", "signature", "verify", "hash"],
+    "functions": ["recoverSigner", "validateSignature"],
+    "api_calls": ["ecrecover(", "keccak256("]
+  }
+}

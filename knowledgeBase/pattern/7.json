@@ -1,0 +1,26 @@
+{
+  "id": "SWC-132",
+  "name": "Unexpected Ether Balance",
+  "severity": "medium",
+  "description": "The contract may end up with an Ether balance that is unexpected due to improper handling or validation, leading to potential issues such as unintentional fund loss or misuse.",
+  "code_elements": {
+    "critical_operations": ["external_call", "state_update", "untrusted_data"],
+    "syntax_patterns": ["external_call -> untrusted_data", "state_update -> unexpected_balance"],
+    "dangerous_sequence": ["external_call", "untrusted_data", "state_update"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(external_call, untrusted_data)",
+      "threshold": 0.7
+    },
+    {
+      "pattern": "follows(untrusted_data, state_update)",
+      "threshold": 0.6
+    }
+  ],
+  "context_markers": {
+    "keywords": ["balance", "Ether", "value"],
+    "functions": ["deposit", "withdraw"],
+    "api_calls": [".call{value:", ".transfer("]
+  }
+}

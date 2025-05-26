@@ -1,0 +1,22 @@
+{
+  "id": "SWC-115",
+  "name": "Authorization through tx.origin",
+  "severity": "high",
+  "description": "The contract relies on the tx.origin variable for authorization, which is insecure as it can be exploited in phishing attacks.",
+  "code_elements": {
+    "critical_operations": ["access_control"],
+    "syntax_patterns": ["require(tx.origin == owner)"],
+    "dangerous_sequence": ["access_control"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "require(tx.origin == owner)",
+      "threshold": 0.95
+    }
+  ],
+  "context_markers": {
+    "keywords": ["tx.origin", "owner", "authorization"],
+    "functions": ["transferOwnership"],
+    "api_calls": ["tx.origin"]
+  }
+}

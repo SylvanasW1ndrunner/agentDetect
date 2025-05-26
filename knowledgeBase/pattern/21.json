@@ -1,0 +1,22 @@
+{
+  "id": "SWC-118",
+  "name": "Incorrect Constructor Name",
+  "severity": "medium",
+  "description": "The constructor method naming in the smart contract results in improper initialization, potentially leading to unintended behavior.",
+  "code_elements": {
+    "critical_operations": ["uninitialized_storage"],
+    "syntax_patterns": ["constructor_name_mismatch"],
+    "dangerous_sequence": ["uninitialized_storage"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "incorrect_constructor_name",
+      "threshold": 0.85
+    }
+  ],
+  "context_markers": {
+    "keywords": ["constructor", "initialize", "contract"],
+    "functions": ["constructor"],
+    "api_calls": []
+  }
+}

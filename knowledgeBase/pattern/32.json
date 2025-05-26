@@ -1,0 +1,22 @@
+{
+  "id": "SWC-107",
+  "name": "Reentrancy",
+  "severity": "critical",
+  "description": "Improper enforcement of behavioral workflow, leading to reentrancy vulnerabilities when external calls occur before state updates.",
+  "code_elements": {
+    "critical_operations": ["external_call", "state_update"],
+    "syntax_patterns": ["external_call -> state_update"],
+    "dangerous_sequence": ["external_call", "state_update"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(external_call, state_update)",
+      "threshold": 0.9
+    }
+  ],
+  "context_markers": {
+    "keywords": ["external", "transfer", "call", "value", "balance"],
+    "functions": ["withdraw", "transfer", "updateState"],
+    "api_calls": [".call{value:", ".transfer(", ".send("]
+  }
+}

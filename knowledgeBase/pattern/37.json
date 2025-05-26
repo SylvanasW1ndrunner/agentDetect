@@ -1,0 +1,22 @@
+{
+  "id": "SWC-103",
+  "name": "Floating Pragma",
+  "severity": "low",
+  "description": "The use of floating pragmas can lead to unexpected behavior due to compiler version changes. It is recommended to lock the pragma to a specific compiler version.",
+  "code_elements": {
+    "critical_operations": [],
+    "syntax_patterns": ["pragma solidity ^"],
+    "dangerous_sequence": []
+  },
+  "detection_rules": [
+    {
+      "pattern": "pragma solidity ^",
+      "threshold": 1.0
+    }
+  ],
+  "context_markers": {
+    "keywords": ["pragma", "solidity", "version"],
+    "functions": [],
+    "api_calls": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "SWC-126",
+  "name": "Insufficient Gas Griefing",
+  "severity": "medium",
+  "description": "Contracts may be designed to fail or become unresponsive when specific functions are called with insufficient gas, potentially causing denial-of-service conditions.",
+  "code_elements": {
+    "critical_operations": ["gas_limit", "denial_of_service"],
+    "syntax_patterns": ["call(address, ...) with insufficient gas"],
+    "dangerous_sequence": ["gas_limit", "denial_of_service"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "call(address, ...) with insufficient gas",
+      "threshold": 0.8
+    },
+    {
+      "pattern": "require(false)",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["require", "gas", "call", "revert"],
+    "functions": ["constructor", "fallback"],
+    "api_calls": [".call{", "gas:"]
+  }
+}

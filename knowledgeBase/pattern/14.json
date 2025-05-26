@@ -1,0 +1,26 @@
+{
+  "id": "SWC-125",
+  "name": "Incorrect Inheritance Order",
+  "severity": "medium",
+  "description": "Contracts with incorrect inheritance order can exhibit unexpected behavior due to conflicts in the method resolution order and storage alignment.",
+  "code_elements": {
+    "critical_operations": ["delegatecall_storage_confusion", "privileged_role_confusion"],
+    "syntax_patterns": ["incorrect inheritance -> delegatecall_storage_confusion", "incorrect inheritance -> privileged_role_confusion"],
+    "dangerous_sequence": ["delegatecall", "state_update"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "incorrect inheritance structure containing delegatecall operations",
+      "threshold": 0.8
+    },
+    {
+      "pattern": "privileged role mismanagement due to inheritance order confusion",
+      "threshold": 0.75
+    }
+  ],
+  "context_markers": {
+    "keywords": ["contract", "inheritance", "delegatecall", "state"],
+    "functions": ["initialize", "upgradeContract"],
+    "api_calls": ["delegatecall(", ".call(", "initializeProxy"]
+  }
+}

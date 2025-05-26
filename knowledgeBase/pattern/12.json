@@ -1,0 +1,22 @@
+{
+  "id": "SWC-127",
+  "name": "Arbitrary Jump with Function Type Variable",
+  "severity": "high",
+  "description": "Function type variables can lead to arbitrary code execution if manipulated incorrectly, allowing for unintended or insecure contract interactions.",
+  "code_elements": {
+    "critical_operations": ["invalid_contract_interaction", "delegatecall"],
+    "syntax_patterns": ["delegatecall(address(this), ...)", "call(address) with unchecked function logic"],
+    "dangerous_sequence": ["delegatecall", "invalid_contract_interaction"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(delegatecall, invalid_contract_interaction)",
+      "threshold": 0.75
+    }
+  ],
+  "context_markers": {
+    "keywords": ["delegatecall", "call", "address(this)"],
+    "functions": ["authorize", "initialize", "upgrade"],
+    "api_calls": ["delegatecall(address(this))", "call(address)"]
+  }
+}

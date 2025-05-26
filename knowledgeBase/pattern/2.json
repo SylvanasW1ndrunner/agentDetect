@@ -1,0 +1,22 @@
+{
+  "id": "SWC-104",
+  "name": "Unchecked Call Return Value",
+  "severity": "medium",
+  "description": "The contract does not check the return value of a low-level call, which can lead to unexpected behavior if the call fails.",
+  "code_elements": {
+    "critical_operations": ["unchecked_return_value"],
+    "syntax_patterns": ["call(address) without checking return value"],
+    "dangerous_sequence": ["unchecked_return_value"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "unchecked_return_value",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["call", "return value", "check"],
+    "functions": ["execute", "performCall"],
+    "api_calls": ["call(", "delegatecall("]
+  }
+}

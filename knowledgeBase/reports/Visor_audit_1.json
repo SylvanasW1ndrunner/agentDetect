@@ -1,0 +1,36 @@
+{
+  "vulnerabilities": [
+    {
+      "title": "Unprotected Ether Withdrawal",
+      "content": "<access_control>function transferERC721(\n    address to,\n    address nftContract,\n    uint256 tokenId\n) external {\n    if(msg.sender != _getOwner()) {\n      require( nftApprovals[keccak256(abi.encodePacked(msg.sender, nftContract, tokenId))], \"NFT not approved for transfer\");\n    }\n    for(uint256 i=0; i<timelockERC721Keys[nftContract].length; i++) {\n      if(tokenId == timelockERC721s[timelockERC721Keys[nftContract][i]].tokenId) {\n          require(\n            timelockERC721s[timelockERC721Keys[nftContract][i]].expires <= block.timestamp, \n            \"NFT locked and not expired\"\n          );\n          require( timelockERC721s[timelockERC721Keys[nftContract][i]].recipient == msg.sender, \"NFT locked and must be withdrawn by timelock recipient\");\n      }\n    }\n    _removeNft(nftContract, tokenId);\n    IERC721(nftContract).safeTransferFrom(address(this), to, tokenId);\n}",
+      "severity": "Critical",
+      "is_valid": true,
+      "reason": "The function allows transfer of an ERC721 token without adequate access control (e.g., missing an `onlyOwner` modifier) while checking only for approval by the caller. The access control could be bypassed by an unauthorized caller, leading to potential unauthorized asset transfers.",
+      "recommendation": "Implement strict access control mechanisms, such as `onlyOwner` or similar modifiers, to ensure that only authorized users can execute the transfer function. Additionally, consider implementing a more robust approval mechanism that verifies the legitimacy of the caller."
+    },
+    {
+      "title": "Insufficient Gas Griefing",
+      "content": "<external_call>    if (delegate.isContract()) {\n        require(gasleft() >= RAGEQUIT_GAS, \"UniversalVault: insufficient gas\");\n        try IRageQuit(delegate).rageQuit{gas: RAGEQUIT_GAS}() {\n            notified = true;\n        } catch Error(string memory res) {\n            notified = false;\n            error = res;\n        } catch (bytes memory) {\n            notified = false;\n        }\n    }",
+      "severity": "High",
+      "is_valid": true,
+      "reason": "The contract uses a fixed gas amount for calling external contracts, which can lead to denial-of-service if gas estimation fails or is insufficient.",
+      "recommendation": "Consider using a dynamic gas estimation approach or allowing the caller to specify the gas limit to ensure that the function can execute successfully under varying conditions."
+    },
+    {
+      "title": "DoS With Block Gas Limit",
+      "content": "function _removeNft(address nftContract, uint256 tokenId) internal {\n  uint256 len = nfts.length;\n  for (uint256 i = 0; i < len; i++) {\n    Nft memory nftInfo = nfts[i];\n    if (nftContract == nftInfo.nftContract && tokenId == nftInfo.tokenId) {\n      if(i != len - 1) {\n        nfts[i] = nfts[len - 1];\n      }\n      nfts.pop();\n      emit RemoveNftToken(nftContract, tokenId);\n      break;\n    }\n  }\n}",
+      "severity": "Medium",
+      "is_valid": true,
+      "reason": "The code contains a potentially unbounded loop structure which could lead to exceeding the block gas limit if the array grows too large.",
+      "recommendation": "Implement mechanisms to limit the size of the array or optimize the loop to ensure it does not exceed the block gas limit. Consider using mappings or other data structures that provide more efficient access patterns."
+    },
+    {
+      "title": "Reentrancy",
+      "content": "<state_update>    _removeNft(nftContract, tokenId);\n    <external_call>IERC721(nftContract).safeTransferFrom(address(this), to, tokenId);\n",
+      "severity": "High",
+      "is_valid": true,
+      "reason": "The external call to IERC721.safeTransferFrom() follows a state update operation, indicating potential reentrancy vulnerability.",
+      "recommendation": "Implement reentrancy guards using the `ReentrancyGuard` modifier from OpenZeppelin or similar mechanisms to prevent reentrant calls. Ensure that all state changes are completed before making external calls."
+    }
+  ]
+}

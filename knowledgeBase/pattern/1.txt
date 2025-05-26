@@ -1,0 +1,22 @@
+{
+  "id": "SWC-105",
+  "name": "Unprotected Ether Withdrawal",
+  "severity": "high",
+  "description": "The contract allows Ether withdrawal without proper access control, potentially enabling unauthorized users to withdraw funds.",
+  "code_elements": {
+    "critical_operations": ["access_control", "external_call"],
+    "syntax_patterns": ["function() public { ... } -> external_call"],
+    "dangerous_sequence": ["access_control", "external_call"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(access_control, external_call)",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["withdraw", "public", "access control"],
+    "functions": ["withdraw"],
+    "api_calls": [".call{value:", ".transfer("]
+  }
+}

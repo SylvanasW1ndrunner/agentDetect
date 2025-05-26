@@ -1,0 +1,22 @@
+{
+  "id": "SWC-123",
+  "name": "Requirement Violation",
+  "severity": "medium",
+  "description": "Improper adherence to requirements or specifications can lead to unexpected contract behavior or vulnerabilities.",
+  "code_elements": {
+    "critical_operations": ["untrusted_data", "insufficient_validation"],
+    "syntax_patterns": ["require(input > 0)", "input validation missing or incomplete"],
+    "dangerous_sequence": ["untrusted_data", "insufficient_validation"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "untrusted_data without sufficient validation",
+      "threshold": 0.85
+    }
+  ],
+  "context_markers": {
+    "keywords": ["require", "input", "validation"],
+    "functions": ["constructor", "initialization"],
+    "api_calls": []
+  }
+}

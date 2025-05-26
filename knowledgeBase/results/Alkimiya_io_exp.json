@@ -1,0 +1,324 @@
+[
+    {
+        "vul_type": "Unprotected Ether Withdrawal",
+        "id": "SWC-105",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code block contains a 'state_update' immediately following an 'external_call'. Dangerous Sequence: Detected 'external_call' followed by 'state_update', which suggests a reentrancy risk. Semantic Risk: The use of msg.sender.call() allows for untrusted external calls, which, when combined with deferred state update, aligns with reentrancy vulnerabilities. Context Alignment: Keywords such as '.call(' imply potential Ether transfer, aligning with the vulnerability of unauthorized withdrawals. Critical Errors: Use of '.call(' for Ether transfer without checks is inherently risky, exacerbating the vulnerability."
+            }
+        }
+    },
+    {
+        "vul_type": "Typographical Error",
+        "id": "SWC-129",
+        "description": {
+            "code_block_1": {
+                "code": "function withdraw(uint amount) public {\n<untrusted_data>require(amount > 0);\n}",
+                "isSafe": false,
+                "reason": "The code block potentially exposes typographical errors related to untrusted data. The `require(amount > 0)` under untrusted data context suggests incorrect validation that aligns with typographical error vulnerability. This error could lead to unintended logic execution if the condition is not accurately validated or described, potentially allowing incorrect value judgments in logic."
+            }
+        }
+    },
+    {
+        "vul_type": "DoS With Block Gas Limit",
+        "id": "SWC-128",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "This code block contains an external call followed by a state update, which is a dangerous sequence that can lead to denial of service due to potential gas exhaustion. The operation 'msg.sender.call' is a low-level call that could fail due to insufficient gas, aligning with the vulnerability description of DoS with Block Gas Limit. Additionally, the lack of proper validation or control mechanisms indicates semantic risk as there are no guards preventing reentrancy or verifying the gas limit, making the operation susceptible to preventing transactions from succeeding."
+            }
+        }
+    },
+    {
+        "vul_type": "Arbitrary Jump with Function Type Variable",
+        "id": "SWC-127",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code contains the pattern 'call(address) with unchecked function logic', which is a known syntax pattern for arbitrary code execution vulnerabilities. Semantic Risk: The use of `<external_call>` followed by `<state_update>` suggests an interaction sequence that could lead to unauthorized contract modifications. Context Alignment: The function involves an external call that aligns with risky operation sequences outlined in the vulnerability pattern. Critical Errors: The `<external_call>` using `.call` can lead to vulnerabilities such as reentrancy or unintended state access, which amplify the security risk. Vulnerability Description: Aligns with SWC-127 description as manipulation of function types could lead to unintended or insecure interactions."
+            }
+        }
+    },
+    {
+        "vul_type": "Insufficient Gas Griefing",
+        "id": "SWC-126",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "The code block contains a low-level call using `.call{value: amount}` which is susceptible to insufficient gas griefing. This matches the specified `syntax_patterns` in the vulnerability pattern. There is a potential denial of service risk as the sufficiency of the gas for reentrancy or complete execution is not checked, aligning with the vulnerability description of becoming unresponsive on insufficient gas. The `untrusted_data` and `external_call` sequences match the dangerous sequence criteria outlined in the `detection_rules`. Additionally, the use of `.call` indicates a critical error due to its unsafe nature, further exacerbating the vulnerability."
+            }
+        }
+    },
+    {
+        "vul_type": "Incorrect Inheritance Order",
+        "id": "SWC-125",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "The code block contains an external call followed by a state update without any reentrancy protection, matching the dangerous sequence outlined in the vulnerability pattern. Moreover, the use of .call( indicates a potential privilege role confusion due to incorrect inheritance order, leading to unauthorized state changes or storage confusion. Keywords such as 'call' align with context markers suggesting delegatecall/storage confusion risks. The operations within this block could lead to unexpected behavior due to incorrect inheritance structures, similar to the vulnerability described."
+            }
+        }
+    },
+    {
+        "vul_type": "Write to Arbitrary Storage Location",
+        "id": "SWC-124",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "The code contains a dangerous sequence [<external_call>, <state_update>] where an external call is made using the low-level `.call()` method, followed by a state update without proper checks. This sequence aligns with the specified pattern that leads to potential unauthorized modification of storage, matching the vulnerability criteria of SWC-124. The use of `.call()` especially increases the risk due to its susceptibility to reentrancy attacks, which could allow unauthorized state changes. Additionally, there is no indication of access control mechanisms being in place to prevent unauthorized users from executing this code block, aligning with the vulnerability's risk factors for improper storage handling."
+            }
+        }
+    },
+    {
+        "vul_type": "Requirement Violation",
+        "id": "SWC-123",
+        "description": {
+            "code_block_1": {
+                "code": "function withdraw(uint amount) public {\n<untrusted_data>require(amount > 0);\n}",
+                "isSafe": false,
+                "reason": "The code block contains 'untrusted_data' without sufficient validation as described in the detection rules. There is a requirement check ('require(amount > 0)') but it does not comprehensively validate the input, potentially allowing untrusted or manipulated data to pass through without additional safeguards. The lack of further validation aligns with the vulnerability pattern of improper requirement adherence, which may result in unsafe contract behavior."
+            }
+        }
+    },
+    {
+        "vul_type": "Lack of Proper Signature Verification",
+        "id": "SWC-122",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code contains an <external_call> followed by a <state_update>, indicating a potential risk of reentrancy, especially since 'msg.sender.call' is a low-level function that doesn't check return values, which is a dangerous API. Semantic Risk: The use of a low-level call without checks aligns with risks of signature malleability due to the absence of proper input validation and ecrecover function, posing authorization risks. Context Alignment: The keywords and functions related to verification or signature validation are missing, aligning with the vulnerability of lacking proper signature verification. Critical Errors: The use of 'msg.sender.call' without validation check illustrates unsafe practice, making it susceptible to unauthorized access or data forgery, as described in the vulnerability pattern."
+            }
+        }
+    },
+    {
+        "vul_type": "Missing Protection against Signature Replay Attacks",
+        "id": "SWC-121",
+        "description": {}
+    },
+    {
+        "vul_type": "Weak Sources of Randomness from Chain Attributes",
+        "id": "SWC-120",
+        "description": {}
+    },
+    {
+        "vul_type": "Unchecked Call Return Value",
+        "id": "SWC-104",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code includes an 'unchecked_return_value' pattern with the low-level call 'msg.sender.call' not checking the success of the call's return value. Semantic Risk: Because there is no check for the call's return status, unexpected behavior can occur if the call fails, which aligns with the vulnerability description 'The contract does not check the return value of a low-level call, which can lead to unexpected behavior if the call fails.' Context Alignment: The use of 'call' in this context matches the vulnerability's 'call(address) without checking return value' syntax pattern. Critical Errors: The unsafe use of '.call(' is exacerbated by the absence of error handling, a key critical error associated with this vulnerability."
+            }
+        }
+    },
+    {
+        "vul_type": "Shadowing State Variables",
+        "id": "SWC-119",
+        "description": {}
+    },
+    {
+        "vul_type": "Incorrect Constructor Name",
+        "id": "SWC-118",
+        "description": {}
+    },
+    {
+        "vul_type": "Signature Malleability",
+        "id": "SWC-117",
+        "description": {}
+    },
+    {
+        "vul_type": "Block Values as Proxy for Time",
+        "id": "SWC-116",
+        "description": {
+            "code_block_1": {
+                "code": "function withdraw(uint amount) public {\n<untrusted_data>require(amount > 0);\n}",
+                "isSafe": false,
+                "reason": "Untrusted data used in logic: The require statement uses untrusted external data without ensuring that `amount` corresponds to a valid time constraint. This introduces semantic risk under the description of the vulnerability, as untrusted input could affect time-dependent logic without validation. The missing context marker of `time` or comparison in `require` could manipulate the critical condition similar to time dependency."
+            },
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The sequence involves an external call followed by a state update, offering potential reentrancy. Semantic Risk: The code logic involving untrusted address in `msg.sender.call` introduces risks associated with control over subsequent actions through external interactions. Context Alignment: Coupled with untrusted addresses, this might align with a vulnerability where block values act as proxies for time, allowing exploitation under time manipulation vulnerability."
+            }
+        }
+    },
+    {
+        "vul_type": "Authorization through tx.origin",
+        "id": "SWC-115",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "The code block contains an <external_call> that may involve calling an untrusted contract, followed by a <state_update>, which aligns with a dangerous sequence. This pattern is a known risk for reentrancy vulnerabilities. Although the vulnerability pattern focuses on 'tx.origin' based authorization, the code's structure of making external calls and then updating state reflects a high-risk scenario without proper preventative measures like access control. Moreover, the lack of safe guards such as checking call success or adding reentrancy protection opens up potential unauthorized state modifications, indicative of a semantic risk. The code lacks sufficient context markers for the vulnerability pattern explicitly specified, but critical errors and sequence warrant consideration under similar profiles like reentrancy."
+            }
+        }
+    },
+    {
+        "vul_type": "Transaction Order Dependence",
+        "id": "SWC-114",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "The code contains a dangerous sequence where <external_call> is followed by <state_update>, which matches the 'syntax_patterns' and 'dangerous_sequence' specified for Transaction Order Dependence. The external call to msg.sender might be manipulated before the balance is updated, leading to race conditions. Additionally, the presence of an <external_call> using `.call{value: amount}` aligns with the 'api_calls' context marker, amplifying the risk described in the vulnerability pattern, particularly in concurrent transaction execution."
+            }
+        }
+    },
+    {
+        "vul_type": "DoS with Failed Call",
+        "id": "SWC-113",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code exhibits the 'call(address) without success check' syntax pattern. `msg.sender.call` is a low-level call without checking the return value, which matches the 'unchecked_return_value' critical error and can lead to unhandled exceptions, responsible for denial of service. Semantic Risk: The logic does not handle potential call failures, allowing denial of service as funds remain locked if calls fail. Context Alignment: The use of `.call(` in the absence of conditions such as require or assert means call failures are not managed, aligning with the vulnerability's description. Critical Errors: The missing return value check for `msg.sender.call` increases the vulnerability risk by allowing potential denial of service conditions."
+            }
+        }
+    },
+    {
+        "vul_type": "Delegatecall to Untrusted Callee",
+        "id": "SWC-112",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "The code block contains an <external_call> utilizing low-level .call, which is marked as unsafe due to its potential for reentrancy and lack of checks on return value. There follows a <state_update> directly after, setting balance[msg.sender] = 0. This matches the dangerous sequence of 'follows(external_call, state_update)', enhancing the risk of reentrancy vulnerabilities. Additionally, the use of .call is highlighted in critical_errors under 'external_call', confirming the potential for such an error to exacerbate vulnerabilities matching the description of unauthorized state manipulation as per the vulnerability pattern."
+            }
+        }
+    },
+    {
+        "vul_type": "Use of Deprecated Solidity Functions",
+        "id": "SWC-111",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code uses deprecated low-level function `.call`, indicating 'deprecated_function_usage'. Semantic Risk: External call risks unauthorized contract interaction thereby possibly leading to reentrancy. Context Alignment: Keywords like 'call' align with deprecated function usage as per context markers 'functions'. Critical Errors: Usage of `.call` without validating the state of external contract exacerbates deprecated function use. Vulnerability Description: The use of deprecated Solidity functions leads to potential compatibility issues and vulnerabilities in contract behavior as described in SWC-111."
+            }
+        }
+    },
+    {
+        "vul_type": "Assert Violation",
+        "id": "SWC-110",
+        "description": {
+            "code_block_1": {
+                "code": "function withdraw(uint amount) public {\n<untrusted_data>require(amount > 0);\n}",
+                "isSafe": false,
+                "reason": "Pattern Match: The use of <untrusted_data> annotation with require on untrusted input aligns with denial_of_service included in the dangerous_sequence of the vulnerability pattern. The vulnerability description mentions broken logic, which could arise from misuse of require leading to denial of service. Semantic Risk: The code uses require with an untrusted data marker without further validation, which can lead to incorrect logic if the input is manipulated externally. Context Alignment: Keywords like 'require' appear and suggest potential misuse leading to always-incorrect control paths."
+            }
+        }
+    },
+    {
+        "vul_type": "Unencrypted Private Data On-Chain",
+        "id": "SWC-136",
+        "description": {}
+    },
+    {
+        "vul_type": "Uninitialized Storage Pointer",
+        "id": "SWC-109",
+        "description": {}
+    },
+    {
+        "vul_type": "State Variable Default Visibility",
+        "id": "SWC-108",
+        "description": {}
+    },
+    {
+        "vul_type": "Reentrancy",
+        "id": "SWC-107",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code matches the syntax pattern 'external_call -> state_update'. An external call is made before the state update. Semantic Risk: The external call uses `msg.sender.call` risking reentrancy because the state is updated afterwards, allowing potential reentrant calls. Context Alignment: Uses a keyword 'call', which aligns with the vulnerability context of Reentrancy. Critical Errors: Utilizes `call`, a low-level function prone to reentrancy attacks without proper checks. Vulnerability Description: This structure can allow unauthorized actors to manipulate the contract's state and withdraw funds."
+            }
+        }
+    },
+    {
+        "vul_type": "Unprotected SELFDESTRUCT Instruction",
+        "id": "SWC-106",
+        "description": {}
+    },
+    {
+        "vul_type": "Outdated Compiler Version",
+        "id": "SWC-102",
+        "description": {}
+    },
+    {
+        "vul_type": "Integer Overflow and Underflow",
+        "id": "SWC-101",
+        "description": {}
+    },
+    {
+        "vul_type": "Function Default Visibility",
+        "id": "SWC-100",
+        "description": {
+            "code_block_1": {
+                "code": "function withdraw(uint amount) public {\n<untrusted_data>require(amount > 0);\n}",
+                "isSafe": false,
+                "reason": "The function 'withdraw' lacks an explicit visibility modifier, relying on implicit 'public' which can lead to access control issues. Code pattern does not explicitly define 'access_control', aligning with 'vulnerability_pattern.description' of access by unintended callers. No access control mechanisms like 'onlyOwner' are present, exacerbating risk."
+            }
+        }
+    },
+    {
+        "vul_type": "Floating Pragma",
+        "id": "SWC-103",
+        "description": {}
+    },
+    {
+        "vul_type": "Code With No Effects",
+        "id": "SWC-135",
+        "description": {
+            "code_block_1": {
+                "code": "function withdraw(uint amount) public {\n<untrusted_data>require(amount > 0);\n}",
+                "isSafe": false,
+                "reason": "The code in 'code_block_1' makes a requirable check on the 'amount' variable but does not execute any action if the condition is met, nor does it provide feedback if conditions are unmet. This results in a lack of effective operations, leading to confusion as per the description of 'Code With No Effects'. There are no state changes or external interactions after the require statement, fulfilling the context of ineffective code."
+            }
+        }
+    },
+    {
+        "vul_type": "Message call with hardcoded gas amount",
+        "id": "SWC-134",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "This code block contains an <external_call> using `msg.sender.call` which involves sending ether with a potential for a fixed gas stipend if not explicitly set. It does not enforce transfer success by checking return value after the call. The <state_update> operation follows, indicating `balance` is set to 0 before ensuring the external call was successful, which risks losing funds permanently if the call fails. Additionally, no access control measures are specified, allowing arbitrary users to trigger this vulnerable code path. This aligns with the vulnerability description of using hardcoded gas amounts leading to unexpected behavior, as well as typical reentrancy patterns where external calls precede state updates."
+            }
+        }
+    },
+    {
+        "vul_type": "Hash Collisions With Multiple Variable Length Arguments",
+        "id": "SWC-133",
+        "description": {}
+    },
+    {
+        "vul_type": "Unexpected Ether Balance",
+        "id": "SWC-132",
+        "description": {
+            "code_block_2": {
+                "code": "<external_call>msg.sender.call{value: amount}(\"\");\n<state_update>balance[msg.sender] = 0;\n",
+                "isSafe": false,
+                "reason": "Pattern Match: The code matches the dangerous sequence of `<external_call>` followed by `<state_update>`, which is a detection rule indicating potential vulnerability. Semantic Risk: The untrusted external call to `msg.sender.call{value: amount}` before updating the `balance` suggests a risk of improper balance updates leading to unexpected Ether balance. Context Alignment: Using `.call{value:}` aligns with the context markers indicating interaction involving Ether. Critical Errors: The use of low-level `.call(` is flagged for dangerous API usage, which exacerbates the risk of unexpected balance due to failure handling or reentrancy issues. Vulnerability Description: The code may result in unexpected Ether balance due to improper handling after the external call."
+            }
+        }
+    },
+    {
+        "vul_type": "Presence of Unused Variables",
+        "id": "SWC-131",
+        "description": {}
+    },
+    {
+        "vul_type": "Right-To-Left-Override Control Character",
+        "id": "SWC-130",
+        "description": {}
+    }
+]

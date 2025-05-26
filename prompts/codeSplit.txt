@@ -1,0 +1,49 @@
+Please divide the Solidity smart contract source code into meaningful code blocks based on control flow, variable association, and contract structure. The input is a complete contract, not just a single function.
+
+Phase 1: Structural Splitting
+First, split the contract into high-level structural code blocks. These may include:
+
+State variable declarations
+
+Constructor
+
+Modifier definitions
+
+Function definitions (including fallback and receive)
+
+Event definitions
+
+Structs, enums, or other top-level declarations
+
+Each of these should be treated as an independent code block.
+
+Phase 2: Functional Code Block Splitting
+Within each function or modifier body, further divide the logic into fine-grained code blocks using the following rules:
+
+Control Flow Continuity
+Statements within a block must follow a continuous execution path. Do not include multiple branches (if/else), loops (for/while), or jumps (return/revert/require failure) in the same block. Each control flow branch or loop body forms a separate block.
+
+Control Flow Context
+Keep control structures (e.g., the require condition and the code that follows it) in the same block if not interrupted by branches or jumps.
+
+Variable Association
+Group statements that operate on the same variable (assignment, reading, computation) into one block. Statements unrelated to the variable should go into separate blocks.
+
+Data Context
+Always include relevant definitions, initializations, or inputs of a variable within the same block where the variable is used.
+
+Logical Unit Integrity
+Each code block should represent a complete logical unit: a single step, branch, loop, or validation logic. Avoid mixing unrelated logic.
+
+Isolate Unrelated Code
+Any code that is structurally or contextually unrelated to the current block should be placed in a separate block.
+
+Output Format
+Please output only a valid JSON object. Each key should be "code_block_N" (e.g., code_block_1, code_block_2, ...), and each value should be a Solidity code block as a string.
+
+Example output format:
+{
+  "code_block_1": "solidity code...",
+  "code_block_2": "solidity code...",
+  "code_block_3": "solidity code..."
+}

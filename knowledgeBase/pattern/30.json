@@ -1,0 +1,22 @@
+{
+  "id": "SWC-109",
+  "name": "Uninitialized Storage Pointer",
+  "severity": "high",
+  "description": "Accessing uninitialized storage variables can lead to unpredictable behavior and security vulnerabilities, such as overwriting critical contract state or leaking data.",
+  "code_elements": {
+    "critical_operations": ["uninitialized_storage"],
+    "syntax_patterns": ["stateVariable;"],
+    "dangerous_sequence": ["uninitialized_storage"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "detect(stateVariable used without initialization)",
+      "threshold": 0.85
+    }
+  ],
+  "context_markers": {
+    "keywords": ["state variable", "storage"],
+    "functions": ["constructor"],
+    "api_calls": []
+  }
+}

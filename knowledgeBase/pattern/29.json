@@ -1,0 +1,26 @@
+{
+  "id": "SWC-110",
+  "name": "Assert Violation",
+  "severity": "medium",
+  "description": "Always-incorrect control flow implementation, such as an assert statement that always fails, resulting in dead code or broken logic in the contract.",
+  "code_elements": {
+    "critical_operations": ["denial_of_service"],
+    "syntax_patterns": ["require(false) or assert(false)"],
+    "dangerous_sequence": ["denial_of_service"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "assert(false)",
+      "threshold": 1.0
+    },
+    {
+      "pattern": "require(false)",
+      "threshold": 1.0
+    }
+  ],
+  "context_markers": {
+    "keywords": ["assert", "require", "false", "logic"],
+    "functions": [],
+    "api_calls": []
+  }
+}

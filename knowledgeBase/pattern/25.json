@@ -1,0 +1,22 @@
+{
+  "id": "SWC-114",
+  "name": "Transaction Order Dependence",
+  "severity": "high",
+  "description": "Concurrent execution of multiple transactions can lead to unintended behavior due to improper synchronization, leading to a race condition.",
+  "code_elements": {
+    "critical_operations": ["state_update", "external_call"],
+    "syntax_patterns": ["state_update -> external_call"],
+    "dangerous_sequence": ["state_update", "external_call"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(state_update, external_call)",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["transaction", "synchronization", "race condition"],
+    "functions": ["execute", "process", "claim"],
+    "api_calls": [".call{", ".transfer("]
+  }
+}

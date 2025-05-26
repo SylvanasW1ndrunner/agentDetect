@@ -1,0 +1,22 @@
+{
+  "id": "SWC-102",
+  "name": "Outdated Compiler Version",
+  "severity": "medium",
+  "description": "Using outdated versions of the Solidity compiler may expose contracts to known vulnerabilities that have been fixed in later versions.",
+  "code_elements": {
+    "critical_operations": [],
+    "syntax_patterns": [],
+    "dangerous_sequence": []
+  },
+  "detection_rules": [
+    {
+      "pattern": "solidity ^0.4.24",
+      "threshold": 0.9
+    }
+  ],
+  "context_markers": {
+    "keywords": ["compiler", "version"],
+    "functions": [],
+    "api_calls": []
+  }
+}

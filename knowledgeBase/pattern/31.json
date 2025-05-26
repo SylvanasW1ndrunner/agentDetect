@@ -1,0 +1,22 @@
+{
+  "id": "SWC-108",
+  "name": "State Variable Default Visibility",
+  "severity": "low",
+  "description": "State variables in smart contracts have a default visibility of 'internal'. If visibility is not explicitly defined, developers may unintentionally expose sensitive state variables or fail to apply intended restrictions.",
+  "code_elements": {
+    "critical_operations": ["access_control", "untrusted_data"],
+    "syntax_patterns": ["stateVariable without visibility"],
+    "dangerous_sequence": ["access_control", "untrusted_data"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "stateVariable; where visibility is not explicitly defined",
+      "threshold": 0.9
+    }
+  ],
+  "context_markers": {
+    "keywords": ["public", "internal", "private", "visibility"],
+    "functions": [],
+    "api_calls": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "SWC-134",
+  "name": "Message call with hardcoded gas amount",
+  "severity": "medium",
+  "description": "Message calls that use a hardcoded gas amount can lead to unexpected behavior if insufficient gas is provided, causing the external call to fail or perform partial execution.",
+  "code_elements": {
+    "critical_operations": ["external_call", "gas_limit"],
+    "syntax_patterns": ["external_call -> insufficient_gas"],
+    "dangerous_sequence": ["external_call", "gas_limit"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "external_call with hardcoded gas amount",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["gas", "call", "transfer", "low-level"],
+    "functions": ["call", "transfer"],
+    "api_calls": [".call(", ".transfer("]
+  }
+}

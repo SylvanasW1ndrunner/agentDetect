@@ -1,0 +1,22 @@
+{
+  "id": "SWC-135",
+  "name": "Code With No Effects",
+  "severity": "low",
+  "description": "Irrelevant or ineffective code that serves no functional purpose in the smart contract. This can lead to confusion and maintenance issues.",
+  "code_elements": {
+    "critical_operations": [],
+    "syntax_patterns": [],
+    "dangerous_sequence": []
+  },
+  "detection_rules": [
+    {
+      "pattern": "identify(statement_with_no_effect)",
+      "threshold": 0.95
+    }
+  ],
+  "context_markers": {
+    "keywords": ["irrelevant", "unused", "ineffective", "redundant"],
+    "functions": [],
+    "api_calls": []
+  }
+}

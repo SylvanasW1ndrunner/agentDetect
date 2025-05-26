@@ -1,0 +1,22 @@
+{
+  "id": "SWC-120",
+  "name": "Weak Sources of Randomness from Chain Attributes",
+  "severity": "high",
+  "description": "Using chain attributes like block.timestamp or blockhash as sources of randomness can lead to predictable values, making the randomness exploitable by attackers.",
+  "code_elements": {
+    "critical_operations": ["blockhash_manipulation", "timestamp_manipulation"],
+    "syntax_patterns": ["block.timestamp", "blockhash(block.number - n)"],
+    "dangerous_sequence": ["timestamp_manipulation", "blockhash_manipulation"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "block.timestamp or blockhash(block.number - n)",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["block.timestamp", "blockhash", "randomness", "predictable"],
+    "functions": ["getRandomNumber", "generateRandom"],
+    "api_calls": ["block.timestamp", "blockhash("]
+  }
+}

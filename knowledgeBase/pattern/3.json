@@ -1,0 +1,22 @@
+{
+  "id": "SWC-136",
+  "name": "Unencrypted Private Data On-Chain",
+  "severity": "high",
+  "description": "Private data stored on-chain can be accessed via public methods or exposed through unencrypted storage, compromising confidentiality.",
+  "code_elements": {
+    "critical_operations": ["reveal_secret", "event_leakage"],
+    "syntax_patterns": ["reveal_secret -> event_leakage"],
+    "dangerous_sequence": ["reveal_secret", "event_leakage"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "follows(reveal_secret, event_leakage)",
+      "threshold": 0.8
+    }
+  ],
+  "context_markers": {
+    "keywords": ["private", "emit", "logs", "unencrypted", "secret"],
+    "functions": ["revealSecret", "emitEvent"],
+    "api_calls": ["emit", ".log"]
+  }
+}

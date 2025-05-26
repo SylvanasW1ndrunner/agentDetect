@@ -1,0 +1,22 @@
+{
+  "id": "SWC-111",
+  "name": "Use of Deprecated Solidity Functions",
+  "severity": "medium",
+  "description": "The code makes use of obsolete or deprecated Solidity functions, leading to potential compatibility issues or vulnerabilities in contract behavior.",
+  "code_elements": {
+    "critical_operations": ["invalid_contract_interaction"],
+    "syntax_patterns": ["deprecated_function_usage"],
+    "dangerous_sequence": ["invalid_contract_interaction"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "deprecated_function_usage",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["deprecated", "obsolete", "pragma"],
+    "functions": ["delegatecall", "blockhash", "selfdestruct"],
+    "api_calls": []
+  }
+}

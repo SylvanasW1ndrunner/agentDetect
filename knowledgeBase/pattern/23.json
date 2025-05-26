@@ -1,0 +1,26 @@
+{
+  "id": "SWC-116",
+  "name": "Block Values as Proxy for Time",
+  "severity": "medium",
+  "description": "Using block values such as `block.timestamp` or `block.number` for critical logic where time is relied upon can be manipulated by miners, introducing time dependency vulnerabilities.",
+  "code_elements": {
+    "critical_operations": ["time_dependency"],
+    "syntax_patterns": ["block.timestamp -> require", "block.number -> require"],
+    "dangerous_sequence": ["time_dependency"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "require(block.timestamp > someTime)",
+      "threshold": 0.7
+    },
+    {
+      "pattern": "require(block.number > someBlockNumber)",
+      "threshold": 0.7
+    }
+  ],
+  "context_markers": {
+    "keywords": ["block.timestamp", "block.number", "require", "time"],
+    "functions": ["lockAfter", "unlockAfter", "timeWindow"],
+    "api_calls": ["block.timestamp", "block.number"]
+  }
+}

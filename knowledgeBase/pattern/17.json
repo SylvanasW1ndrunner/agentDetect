@@ -1,0 +1,22 @@
+{
+  "id": "SWC-122",
+  "name": "Lack of Proper Signature Verification",
+  "severity": "high",
+  "description": "Insufficient verification of cryptographic signatures can allow unauthorized actions or data forgery in smart contracts.",
+  "code_elements": {
+    "critical_operations": ["signature_malleability", "insufficient_validation"],
+    "syntax_patterns": ["ecrecover(v, r, s) without robust signature integrity checks"],
+    "dangerous_sequence": ["signature_malleability", "insufficient_validation"]
+  },
+  "detection_rules": [
+    {
+      "pattern": "ecrecover(v, r, s) without validation checks",
+      "threshold": 0.85
+    }
+  ],
+  "context_markers": {
+    "keywords": ["ecrecover", "signature"],
+    "functions": ["verifySignature", "recoverSigner"],
+    "api_calls": ["ecrecover("]
+  }
+}
